@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introducción a las Tablas Hash - Blog Técnico</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="article-page">
+        <a class="back-link" href="../index.html">← Volver al inicio</a>
+        <header>
+            <h1>Introducción a las Tablas Hash</h1>
+            <div class="article-info">📖 8 min • ⭐ Principiante</div>
+        </header>
+
+        <main>
+            <p>Las <strong>tablas hash</strong> son una estructura de datos que permite asociar claves (keys) a valores (values) y realizar operaciones de inserción, búsqueda y eliminación con excelente rendimiento en promedio.</p>
+
+            <h2>¿Qué es una Tabla Hash?</h2>
+            <p>Una tabla hash es una estructura que utiliza una <strong>función hash</strong> para transformar una clave en un índice dentro de un arreglo. El valor asociado a la clave se almacena en esa posición (o cerca de ella), lo que hace que las operaciones sean muy rápidas en promedio.</p>
+
+            <h2>Conceptos clave</h2>
+            <ul>
+                <li><strong>Clave (key):</strong> Identificador único usado para acceder al valor.</li>
+                <li><strong>Valor (value):</strong> Información almacenada asociada a la clave.</li>
+                <li><strong>Función hash:</strong> Algoritmo que mapea una clave a un número (hash).</li>
+                <li><strong>Índice:</strong> Posición en el arreglo resultante de aplicar la función hash y reducir al rango del arreglo (por ejemplo, usando módulo).</li>
+                <li><strong>Colisiones:</strong> Ocurren cuando dos claves diferentes producen el mismo índice.</li>
+            </ul>
+
+            <h2>¿Por qué son tan eficientes?</h2>
+            <p>En promedio, las operaciones básicas (insertar, buscar, eliminar) tienen complejidad O(1) porque calcular la función hash y acceder a un índice de un arreglo son operaciones constantes. Sin embargo, el rendimiento depende de la calidad de la función hash, el factor de carga y la estrategia para manejar colisiones.</p>
+
+            <div class="diagram">
+                <h3>Diagrama: Hash → Índice → Arreglo</h3>
+                <svg width="100%" height="140" viewBox="0 0 800 140" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <style>.box{fill:#fff;stroke:#bdc3c7;stroke-width:1}</style>
+                    </defs>
+                    <g transform="translate(20,20)">
+                        <rect x="0" y="10" width="180" height="40" rx="8" class="box"></rect>
+                        <text x="12" y="35" font-size="14" fill="#2c3e50">Función Hash (key → hash)</text>
+                        <line x1="190" y1="30" x2="260" y2="30" stroke="#3498db" stroke-width="3" marker-end="url(#arrow)"/>
+
+                        <rect x="260" y="0" width="460" height="90" rx="8" fill="#ecf0f1" stroke="#bdc3c7"></rect>
+
+                        <!-- Array boxes -->
+                        <g transform="translate(270,10)">
+                            <rect x="0" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <rect x="70" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <rect x="140" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <rect x="210" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                        </g>
+
+                        <text x="330" y="115" font-size="13" fill="#7f8c8d">Índice calculado → Acceso directo al arreglo</text>
+                    </g>
+                </svg>
+            </div>
+
+            <h2>Ejemplo de función hash simple (JavaScript)</h2>
+            <pre><code>function simpleHash(key, size) {
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) | 0; // multiplicar y sumar
+  }
+  return Math.abs(hash) % size; // ajuste al rango del arreglo
+}</code></pre>
+
+            <div class="key-point">
+                <strong>Nota:</strong> En librerías/producción se usan funciones hash más robustas. El ejemplo anterior ilustra el principio básico.
+            </div>
+
+            <h2>Resumen</h2>
+            <p>Las tablas hash son potentes por su capacidad de acceder a datos en tiempo casi constante. Entender las funciones hash, el factor de carga y el manejo de colisiones es clave para usarlas correctamente.</p>
+        </main>
+    </div>
+</body>
+</html>

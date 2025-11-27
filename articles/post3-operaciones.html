@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operaciones en Tablas Hash - Blog Técnico</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="article-page">
+        <a class="back-link" href="../index.html">← Volver al inicio</a>
+        <header>
+            <h1>Implementación y Operaciones Fundamentales</h1>
+            <div class="article-info">📖 12 min • ⭐⭐ Intermedio</div>
+        </header>
+
+        <main>
+            <p>En esta entrada veremos cómo se implementan las operaciones básicas: insertar (put), buscar (get) y eliminar (delete), tanto para <em>chaining</em> como para <em>open addressing</em>.</p>
+
+            <h2>Insertar (put)</h2>
+            <p>Pasos generales:</p>
+            <ol>
+                <li>Calcular el hash de la clave.</li>
+                <li>Reducirlo al rango del arreglo (ej. módulo del tamaño).</li>
+                <li>Colocar el par clave–valor según la estrategia elegida (guardar en lista o buscar celda libre).</li>
+            </ol>
+
+            <h3>Chaining (ejemplo)</h3>
+            <pre><code>function put(key, value):
+  index = hash(key) % size
+  bucket = buckets[index]
+  for (pair in bucket):
+    if pair.key == key:
+      pair.value = value
+      return
+  bucket.append((key, value))
+</code></pre>
+
+            <h3>Open Addressing (Linear Probing)</h3>
+            <pre><code>function put(key, value):
+  index = hash(key) % size
+  i = 0
+  while True:
+    probe = (index + i) % size
+    if table[probe] is empty or table[probe] is marked deleted:
+      table[probe] = (key, value)
+      return
+    if table[probe].key == key:
+      table[probe].value = value
+      return
+    i += 1
+</code></pre>
+
+            <h2>Buscar (get)</h2>
+            <p>Objetivo: localizar el valor asociado a una clave.</p>
+
+            <h3>Chaining</h3>
+            <pre><code>function get(key):
+  index = hash(key) % size
+  for (pair in buckets[index]):
+    if pair.key == key:
+      return pair.value
+  return null  // no encontrado
+</code></pre>
+
+            <h3>Open Addressing (Linear Probing)</h3>
+            <pre><code>function get(key):
+  index = hash(key) % size
+  i = 0
+  while True:
+    probe = (index + i) % size
+    if table[probe] is empty:
+      return null
+    if table[probe].key == key:
+      return table[probe].value
+    i += 1
+</code></pre>
+
+            <h2>Eliminar (delete)</h2>
+            <p>Eliminar en tablas hash tiene matices dependiendo de la estrategia.</p>
+
+            <h3>En chaining</h3>
+            <p>Eliminar es sencillo: remover el nodo de la lista.</p>
+            <pre><code>function delete(key):
+  index = hash(key) % size
+  bucket = buckets[index]
+  for pair in bucket:
+    if pair.key == key:
+      bucket.remove(pair)
+      return true
+  return false
+</code></pre>
+
+            <h3>En open addressing</h3>
+            <p>No podemos simplemente eliminar la celda (ponerla completamente vacía), porque eso podría romper la secuencia de sondeo y causar que búsquedas posteriores fallen. En su lugar se marca la celda como <code>deleted</code> (tombstone).</p>
+            <pre><code>function delete(key):
+  index = hash(key) % size
+  i = 0
+  while True:
+    probe = (index + i) % size
+    if table[probe] is empty:
+      return false
+    if table[probe].key == key:
+      table[probe] = DELETED_MARKER
+      return true
+    i += 1
+</code></pre>
+
+            <div class="diagram">
+                <h3>Ejemplo visual: Inserción, Búsqueda y Eliminación</h3>
+                <svg width="100%" height="170" viewBox="0 0 800 170" xmlns="http://www.w3.org/2000/svg">
+                    <g transform="translate(20,10)">
+                        <!-- Array -->
+                        <g transform="translate(0,0)">
+                            <rect x="0" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <text x="22" y="35" font-size="14">A</text>
+                            <rect x="70" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <text x="92" y="35" font-size="14">B</text>
+                            <rect x="140" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <text x="162" y="35" font-size="14">C</text>
+                            <rect x="210" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <text x="232" y="35" font-size="14">D</text>
+                            <rect x="280" y="0" width="60" height="60" fill="#fff" stroke="#bdc3c7"></rect>
+                            <text x="302" y="35" font-size="14">E</text>
+                        </g>
+
+                        <text x="0" y="95" font-size="13" fill="#7f8c8d">Inserción de 3 claves → búsqueda de una clave → eliminación (marcar DELETED)</text>
+                    </g>
+                </svg>
+            </div>
+
+            <h2>Consideraciones prácticas</h2>
+            <ul>
+                <li><strong>Factor de carga (load factor):</strong> ratio entre elementos y tamaño del arreglo; si crece demasiado, conviene redimensionar (rehash).</li>
+                <li><strong>Redimensionamiento:</strong> duplicar el tamaño y reinsertar los elementos reduce colisiones y mantiene O(1) promedio.</li>
+                <li><strong>Elección de función hash:</strong> debe distribuir uniformemente las claves.</li>
+            </ul>
+
+            <h2>Resumen</h2>
+            <p>Entender las diferencias en inserción, búsqueda y eliminación entre <em>chaining</em> y <em>open addressing</em> es esencial para elegir la implementación correcta según requisitos de memoria y rendimiento.</p>
+        </main>
+    </div>
+</body>
+</html>
